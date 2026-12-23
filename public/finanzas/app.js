@@ -101,6 +101,48 @@ var SEMILLA = {"tareas": [{"id": "t01", "texto": "Poner a lavar la ropa", "minut
   }
   function guardarDias(){ save(KD, dias); empujarDB(); }
 
+  /* ═══════════ avisos y preguntas ═══════════ */
+  /* prompt, alert y confirm no existen adentro de Claude: el marco los bloquea
+     sin decir nada. Este diálogo los reemplaza y anda igual en los dos lados.
+     o: { tit, txt, campo:'time'|'area', valor, soloLeer, si, no, alSi(valor) }
+     alSi puede devolver un texto: se muestra como error y no se cierra. */
+  var dlgAviso=document.getElementById('dlgAviso'), avisoAlSi=null;
+  function abrirAviso(o){
+    document.getElementById('avisoTit').textContent = o.tit;
+    var txt = document.getElementById('avisoTxt');
+    txt.textContent = o.txt || ''; txt.hidden = !o.txt;
+    document.getElementById('avisoErr').textContent = '';
+    var cont = document.getElementById('avisoCampo'), campo = null;
+    cont.innerHTML = ''; cont.hidden = !o.campo;
+    if(o.campo){
+      campo = document.createElement(o.campo === 'area' ? 'textarea' : 'input');
+      if(o.campo !== 'area') campo.type = o.campo;
+      campo.id = 'avisoValor';
+      campo.setAttribute('aria-label', o.tit);
+      campo.setAttribute('autocapitalize','off'); campo.setAttribute('autocorrect','off'); campo.spellcheck = false;
+      campo.value = o.valor || '';
+      campo.readOnly = !!o.soloLeer;
+      cont.appendChild(campo);
+    }
+    document.getElementById('avisoSi').textContent = o.si || 'Listo';
+    var no = document.getElementById('avisoNo');
+    no.textContent = o.no || 'Cancelar'; no.hidden = !o.alSi;
+    avisoAlSi = o.alSi || null;
+    if(!dlgAviso.open) dlgAviso.showModal();
+    if(campo){ campo.focus(); if(o.soloLeer) campo.setSelectionRange(0, campo.value.length); }
+  }
+  function avisar(tit, txt){ abrirAviso({ tit:tit, txt:txt, si:'Entendido' }); }
+  function confirmar(tit, txt, si, alSi){ abrirAviso({ tit:tit, txt:txt, si:si, alSi:alSi }); }
+  document.getElementById('avisoNo').addEventListener('click', function(){ dlgAviso.close(); });
+  document.getElementById('avisoSi').addEventListener('click', function(){
+    var campo = document.getElementById('avisoValor');
+    if(avisoAlSi){
+      var mal = avisoAlSi(campo ? campo.value : '');
+      if(typeof mal === 'string'){ document.getElementById('avisoErr').textContent = mal; return; }
+    }
+    dlgAviso.close();
+  });
+
   /* ═══════════ pestañas ═══════════ */
   var panelQ=document.getElementById('panelQ'), panelF=document.getElementById('panelF');
   var desbloqueado=false;
@@ -500,15 +542,14 @@ var SEMILLA = {"tareas": [{"id": "t01", "texto": "Poner a lavar la ropa", "minut
   function editarHora(id){
     var r = reg(diaVisto);
     var actual = r.hechas[id] || ahoraHHMM();
-    var v = prompt('¿A qué hora la hiciste? (HH:MM)', actual);
-    if(v === null) return;
-    v = v.trim();
-    if(!/^\d{1,2}:\d{2}$/.test(v)){ alert('Escribila así: 14:30'); return; }
-    var m = aMin(v);
-    if(m === null || m < 0 || m > 1439){ alert('Esa hora no existe.'); return; }
-    r.hechas[id] = hhmm(m);
-    guardarDias();
-    renderTareas();
+    var fecha = diaVisto;
+    abrirAviso({ tit:'¿A qué hora la hiciste?', campo:'time', valor:actual, si:'Guardar', alSi:function(v){
+      var m = aMin(v);
+      if(m === null || m < 0 || m > 1439) return 'Elegí una hora.';
+      reg(fecha).hechas[id] = hhmm(m);
+      guardarDias();
+      renderTareas();
+    }});
   }
 
   function guardarTareas(){ save(KT,tareas); save(KP,plan); empujarDB(); }
@@ -608,27 +649,48 @@ var SEMILLA = {"tareas": [{"id": "t01", "texto": "Poner a lavar la ropa", "minut
       var algo = r.acostada||r.levantada||r.deLargo||r.trabajo.desde||Object.keys(r.hechas||{}).length;
       if(algo) out.dias[f]=r;
     });
+    out.compras = compras.map(function(c){
+      return { id:c.id, texto:c.texto, grupo:c.grupo||'', prioridad:c.prioridad, hecho:!!c.hecho, precios:c.precios||[], creado:c.creado };
+    });
     return JSON.stringify(out);
   }
   document.getElementById('btnCopiar').addEventListener('click', function(){
     var txt = resumenParaClaude();
     var b = this;
     function ok(){ b.textContent='Copiado ✓'; setTimeout(function(){ b.textContent='Copiar para Claude'; },1800); }
+    function aMano(){
+      abrirAviso({ tit:'Copiar para Claude', txt:'Tocá Copiar y pegáselo a Claude en el chat.', campo:'area', valor:txt, soloLeer:true, si:'Copiar', no:'Cerrar', alSi:function(){
+        var a = document.getElementById('avisoValor'), listo = false;
+        a.focus(); a.setSelectionRange(0, a.value.length);
+        try{ listo = document.execCommand('copy'); }catch(e){}
+        if(!listo) return 'No me dejó copiarlo solo. Mantené apretado el texto, Seleccionar todo, Copiar.';
+        ok();
+      }});
+    }
     if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(txt).then(ok, function(){ prompt('Copiá esto y pegáselo a Claude:', txt); });
-    }else{ prompt('Copiá esto y pegáselo a Claude:', txt); }
+      navigator.clipboard.writeText(txt).then(ok, aMano);
+    }else{ aMano(); }
   });
   document.getElementById('btnPegar').addEventListener('click', function(){
-    var v = prompt('Pegá acá lo que te dio Claude:');
-    if(!v) return;
-    try{
-      var d = JSON.parse(v);
+    abrirAviso({ tit:'Pegar de Claude', txt:'Pegá acá lo que te dio Claude.', campo:'area', si:'Cargar', alSi:function(v){
+      var d = null;
+      /* si vino con texto alrededor, me quedo con lo que va de la primera llave a la última */
+      try{ d = JSON.parse(v.slice(v.indexOf('{'), v.lastIndexOf('}') + 1)); }catch(e){}
+      if(!d || !(Array.isArray(d.tareas) || Array.isArray(d.compras) || (d.plan && d.plan.bloques)))
+        return 'Eso no parece lo que te dio Claude. Copialo entero y probá de nuevo.';
       if(Array.isArray(d.tareas)) tareas = d.tareas;
-      if(d.plan) plan = d.plan;
+      if(d.plan && d.plan.bloques) plan = d.plan;
+      /* sin "compras" en lo pegado, la lista de compras no se toca */
+      if(Array.isArray(d.compras)) compras = d.compras.filter(function(c){ return c && c.texto; }).map(function(c){
+        return { id:c.id||uid(), texto:String(c.texto), grupo:c.grupo||'', prioridad:PRIOS[c.prioridad]?c.prioridad:'secundario', hecho:!!c.hecho,
+          precios:(c.precios||[]).map(function(q){ return { id:q.id||uid(), lugar:String(q.lugar), precio:Number(q.precio)||0 }; }), creado:c.creado||Date.now() };
+      });
+      save(KS, compras);
       guardarTareas();
-      renderTareas();
-      alert('Listo, la lista quedó actualizada.');
-    }catch(e){ alert('Eso no parece lo que te dio Claude. Copialo entero y probá de nuevo.'); }
+      renderTareas(); renderCompras();
+      document.getElementById('btnPegar').textContent='Cargado ✓';
+      setTimeout(function(){ document.getElementById('btnPegar').textContent='Pegar de Claude'; },1800);
+    }});
   });
 
   /* ═══════════ por pagar ═══════════ */
@@ -677,9 +739,11 @@ var SEMILLA = {"tareas": [{"id": "t01", "texto": "Poner a lavar la ropa", "minut
         var id = fila.getAttribute('data-pago');
         fila.addEventListener('click', function(ev){
           if(ev.target.closest('[data-quitapago]')){
-            if(!confirm('¿Borrar este pago de la lista?')) return;
-            pagos = pagos.filter(function(x){ return x.id!==id; });
-            guardarPagos(); renderPagos(); return;
+            confirmar('¿Borrar este pago de la lista?', '', 'Borrar', function(){
+              pagos = pagos.filter(function(x){ return x.id!==id; });
+              guardarPagos(); renderPagos();
+            });
+            return;
           }
           alternarPago(id);
         });
@@ -691,10 +755,15 @@ var SEMILLA = {"tareas": [{"id": "t01", "texto": "Poner a lavar la ropa", "minut
     var p = pagos.filter(function(x){ return x.id===id; })[0];
     if(!p) return;
     if(p.pagado){
-      if(!confirm('¿Marcar "'+p.desc+'" como NO pagado? Se borra el gasto que había generado.')) return;
-      movs = movs.filter(function(m){ return m.dePago !== p.id; });
-      p.pagado=false; delete p.pagadoEl;
-      save(KM,movs);
+      confirmar('¿Marcarlo como NO pagado?', '"'+p.desc+'" vuelve a la lista y se borra el gasto que había generado.', 'Sí, marcar', function(){
+        var q = pagos.filter(function(x){ return x.id===id; })[0];
+        if(!q) return;
+        movs = movs.filter(function(m){ return m.dePago !== id; });
+        q.pagado=false; delete q.pagadoEl;
+        save(KM,movs);
+        guardarPagos(); renderPagos(); render();
+      });
+      return;
     }else{
       var f = iso(new Date());
       movs.push({ id:uid(), tipo:'gasto', desc:p.desc, monto:p.monto, cat:p.cat, fecha:f, creado:Date.now(), dePago:p.id });
@@ -712,7 +781,7 @@ var SEMILLA = {"tareas": [{"id": "t01", "texto": "Poner a lavar la ropa", "minut
     var monto=parseFloat(document.getElementById('pgMonto').value);
     var vence=document.getElementById('pgVence').value;
     var cat=document.getElementById('pgCat').value;
-    if(!desc || !(monto>0)){ alert('Poné qué es y cuánto.'); return; }
+    if(!desc || !(monto>0)){ avisar('Falta un dato', 'Poné qué es y cuánto.'); return; }
     pagos.push({ id:uid(), desc:desc, monto:monto, vence:vence||'', cat:cat, pagado:false, creado:Date.now() });
     document.getElementById('pgDesc').value='';
     document.getElementById('pgMonto').value='';
@@ -964,14 +1033,16 @@ var SEMILLA = {"tareas": [{"id": "t01", "texto": "Poner a lavar la ropa", "minut
     if(!b) return;
     var id=b.getAttribute('data-del');
     var m=movs.filter(function(x){ return x.id===id; })[0];
-    if(!m||!confirm('¿Borrar "'+m.desc+'"?')) return;
-    if(m.dePago){
-      var p=pagos.filter(function(x){ return x.id===m.dePago; })[0];
-      if(p){ p.pagado=false; delete p.pagadoEl; guardarPagos(); }
-    }
-    movs=movs.filter(function(x){ return x.id!==id; });
-    save(KM,movs); empujarDB();
-    render();
+    if(!m) return;
+    confirmar('¿Borrar "'+m.desc+'"?', '', 'Borrar', function(){
+      if(m.dePago){
+        var p=pagos.filter(function(x){ return x.id===m.dePago; })[0];
+        if(p){ p.pagado=false; delete p.pagadoEl; guardarPagos(); }
+      }
+      movs=movs.filter(function(x){ return x.id!==id; });
+      save(KM,movs); empujarDB();
+      render();
+    });
   });
   document.getElementById('prevM').addEventListener('click',function(){ vista.m--; if(vista.m<0){vista.m=11;vista.y--;} render(); });
   document.getElementById('nextM').addEventListener('click',function(){ vista.m++; if(vista.m>11){vista.m=0;vista.y++;} render(); });
@@ -1001,11 +1072,12 @@ var SEMILLA = {"tareas": [{"id": "t01", "texto": "Poner a lavar la ropa", "minut
     if(b){
       var id=b.getAttribute('data-cat'), tipo=b.getAttribute('data-tipo');
       var c=catDe(tipo,id), n=usos(id);
-      if(cats[tipo].length<=1){ alert('Dejá al menos una categoría de '+tipo+'.'); return; }
-      var msg=n>0?('Hay '+n+' movimiento(s) en "'+c.nom+'". Si la borrás, quedan como "Sin categoría". ¿Seguimos?'):('¿Borrar la categoría "'+c.nom+'"?');
-      if(!confirm(msg)) return;
-      cats[tipo]=cats[tipo].filter(function(x){ return x.id!==id; });
-      save(KC,cats); empujarDB(); renderCats();
+      if(cats[tipo].length<=1){ avisar('No se puede borrar', 'Dejá al menos una categoría de '+tipo+'.'); return; }
+      var msg=n>0?('Hay '+n+' movimiento(s) ahí. Si la borrás, quedan como "Sin categoría".'):'';
+      confirmar('¿Borrar la categoría "'+c.nom+'"?', msg, 'Borrar', function(){
+        cats[tipo]=cats[tipo].filter(function(x){ return x.id!==id; });
+        save(KC,cats); empujarDB(); renderCats();
+      });
       return;
     }
     var add=e.target.closest('[data-add]');
@@ -1027,7 +1099,7 @@ var SEMILLA = {"tareas": [{"id": "t01", "texto": "Poner a lavar la ropa", "minut
   });
 
   /* ═══════════ sincronización con la cuenta ═══════════ */
-  var docTodo=null, escribiendo=false, pendiente=false, sinConfirmar=0;
+  var docTodo=null, escribiendo=false, pendiente=false, sinConfirmar=0, reintento=null;
   function avisoSync(t){ var el=document.getElementById('syncNota'); if(el) el.textContent=t; }
 
   function empujarDB(){
@@ -1039,16 +1111,24 @@ var SEMILLA = {"tareas": [{"id": "t01", "texto": "Poner a lavar la ropa", "minut
       if(pendiente){ pendiente=false; empujarDB(); }
       else if(!sinConfirmar) avisoSync('Sincronizado en tu cuenta de Claude.');
     }, function(){
-      escribiendo=false; sinConfirmar=0; pendiente=false; docTodo=null;
-      avisoSync('No se pudo guardar en tu cuenta. Queda guardado en este dispositivo.');
+      /* no se suelta la conexión: "pendiente" frena lo que venga de la cuenta
+         para que no pise estos cambios, y se vuelve a intentar solo. */
+      escribiendo=false; sinConfirmar=0; pendiente=true;
+      avisoSync('Todavía no se guardó en tu cuenta. Reintento solo, no cierres esta página.');
+      clearTimeout(reintento);
+      reintento=setTimeout(function(){ pendiente=false; empujarDB(); }, 8000);
     });
   }
 
   (window.claude && window.claude.use ? window.claude.use('db') : Promise.resolve(null)).then(function(db){
     if(!db) return;
-    docTodo = db.doc('quehaceres/lista');
+    /* docTodo queda vacío hasta leer la cuenta por primera vez: si no, un toque
+       apenas abre subiría la lista de arranque encima de la verdadera. */
+    var ref = db.doc('quehaceres/lista');
     var primera = true;
-    docTodo.onSnapshot(function(snap){
+    avisoSync('Conectando con tu cuenta…');
+    ref.onSnapshot(function(snap){
+      if(primera){ docTodo = ref; avisoSync('Sincronizado en tu cuenta de Claude.'); }
       if(escribiendo||pendiente||sinConfirmar){ primera=false; return; }
       if(snap.exists){
         var d=snap.data()||{};
@@ -1063,8 +1143,10 @@ var SEMILLA = {"tareas": [{"id": "t01", "texto": "Poner a lavar la ropa", "minut
         renderTareas(); renderCompras(); render();
       }else if(primera && tareas.length){ empujarDB(); }
       primera=false;
-    }, function(){});
-    avisoSync('Sincronizado en tu cuenta de Claude.');
+    }, function(){
+      docTodo=null;
+      avisoSync('No pude leer tu cuenta: lo que cambies ahora no se guarda ahí. Cerrá y volvé a abrir.');
+    });
   }).catch(function(){});
 
   /* ═══════════ la IA ═══════════ */
@@ -1361,7 +1443,7 @@ var SEMILLA = {"tareas": [{"id": "t01", "texto": "Poner a lavar la ropa", "minut
             var cont = fila.querySelector('.cp-formprecio');
             var lugar = cont.querySelector('.lugar').value.trim();
             var precio = parseFloat(cont.querySelector('.precio').value);
-            if(!lugar || !(precio > 0)){ alert('Poné dónde y cuánto.'); return; }
+            if(!lugar || !(precio > 0)){ avisar('Falta un dato', 'Poné dónde y cuánto.'); return; }
             var it4 = compraDe(id);
             if(it4){
               it4.precios = (it4.precios||[]).concat([{ id:uid(), lugar:lugar, precio:precio }]);
