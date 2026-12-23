@@ -744,10 +744,6 @@
   </div>
   <div id="compras"></div>
 
-  <div class="actions">
-    <button class="btn ghost" type="button" id="btnCopiar">Copiar para Claude</button>
-    <button class="btn ghost" type="button" id="btnPegar">Pegar de Claude</button>
-  </div>
 </div>
 
 <!-- ══════════ FINANZAS ══════════ -->
@@ -1527,63 +1523,6 @@
     diaVisto=iso(d); renderTareas();
   });
   document.getElementById('diaHoy').addEventListener('click', function(){ diaVisto=iso(new Date()); renderTareas(); });
-
-  /* ── puente manual con Claude ── */
-  function resumenParaClaude(){
-    var out = { generado: iso(new Date()), tareas: tareas.map(function(t){
-      var o = {id:t.id, texto:t.texto, minutos:t.minutos, dia:(t.dia===undefined?null:t.dia)};
-      if(t.fecha) o.fecha = t.fecha;
-      if(t.prioridad) o.prioridad = true;
-      return o;
-    }), dias:{} };
-    Object.keys(dias).sort().slice(-21).forEach(function(f){
-      var r=dias[f];
-      var algo = r.acostada||r.levantada||r.deLargo||r.trabajo.desde||Object.keys(r.hechas||{}).length;
-      if(algo) out.dias[f]=r;
-    });
-    out.compras = compras.map(function(c){
-      return { id:c.id, texto:c.texto, grupo:c.grupo||'', prioridad:c.prioridad, hecho:!!c.hecho, precios:c.precios||[], creado:c.creado };
-    });
-    return JSON.stringify(out);
-  }
-  document.getElementById('btnCopiar').addEventListener('click', function(){
-    var txt = resumenParaClaude();
-    var b = this;
-    function ok(){ b.textContent='Copiado ✓'; setTimeout(function(){ b.textContent='Copiar para Claude'; },1800); }
-    function aMano(){
-      abrirAviso({ tit:'Copiar para Claude', txt:'Tocá Copiar y pegáselo a Claude en el chat.', campo:'area', valor:txt, soloLeer:true, si:'Copiar', no:'Cerrar', alSi:function(){
-        var a = document.getElementById('avisoValor'), listo = false;
-        a.focus(); a.setSelectionRange(0, a.value.length);
-        try{ listo = document.execCommand('copy'); }catch(e){}
-        if(!listo) return 'No me dejó copiarlo solo. Mantené apretado el texto, Seleccionar todo, Copiar.';
-        ok();
-      }});
-    }
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(txt).then(ok, aMano);
-    }else{ aMano(); }
-  });
-  document.getElementById('btnPegar').addEventListener('click', function(){
-    abrirAviso({ tit:'Pegar de Claude', txt:'Pegá acá lo que te dio Claude.', campo:'area', si:'Cargar', alSi:function(v){
-      var d = null;
-      /* si vino con texto alrededor, me quedo con lo que va de la primera llave a la última */
-      try{ d = JSON.parse(v.slice(v.indexOf('{'), v.lastIndexOf('}') + 1)); }catch(e){}
-      if(!d || !(Array.isArray(d.tareas) || Array.isArray(d.compras) || (d.plan && d.plan.bloques)))
-        return 'Eso no parece lo que te dio Claude. Copialo entero y probá de nuevo.';
-      if(Array.isArray(d.tareas)) tareas = d.tareas;
-      if(d.plan && d.plan.bloques) plan = d.plan;
-      /* sin "compras" en lo pegado, la lista de compras no se toca */
-      if(Array.isArray(d.compras)) compras = d.compras.filter(function(c){ return c && c.texto; }).map(function(c){
-        return { id:c.id||uid(), texto:String(c.texto), grupo:c.grupo||'', prioridad:PRIOS[c.prioridad]?c.prioridad:'secundario', hecho:!!c.hecho,
-          precios:(c.precios||[]).map(function(q){ return { id:q.id||uid(), lugar:String(q.lugar), precio:Number(q.precio)||0 }; }), creado:c.creado||Date.now() };
-      });
-      save(KS, compras);
-      guardarTareas();
-      renderTareas(); renderCompras();
-      document.getElementById('btnPegar').textContent='Cargado ✓';
-      setTimeout(function(){ document.getElementById('btnPegar').textContent='Pegar de Claude'; },1800);
-    }});
-  });
 
   /* ═══════════ por pagar ═══════════ */
   var elPagos=document.getElementById('pagos');
