@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Vidrio Líquido</title>
+<meta name="claude:search" content="Panel personal para organizar el día y la plata. Tiene quehaceres por día de la semana con un plan por bloques horarios, registro de sueño y trabajo, lista de compras con precios por lugar y un panel de finanzas con ingresos, gastos y pagos pendientes. Fondo oscuro con tarjetas de vidrio violeta y turquesa. También: agenda, to-do list, organizador, presupuesto.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05040C">
@@ -238,6 +239,19 @@
     <div class="catlist" id="catManager"></div>
     <div class="modal-actions">
       <button class="btn ghost" type="button" id="closeCats">Listo</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlgAviso" aria-labelledby="avisoTit">
+  <div class="sheet">
+    <h3 id="avisoTit"></h3>
+    <p class="aviso-txt" id="avisoTxt"></p>
+    <div class="field" id="avisoCampo"></div>
+    <div class="aviso-err" id="avisoErr" role="alert"></div>
+    <div class="modal-actions">
+      <button class="btn ghost" type="button" id="avisoNo">Cancelar</button>
+      <button class="btn" type="button" id="avisoSi">Listo</button>
     </div>
   </div>
 </dialog>

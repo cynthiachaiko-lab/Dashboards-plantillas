@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Vidrio Líquido</title>
+<meta name="claude:search" content="Panel personal para organizar el día y la plata. Tiene quehaceres por día de la semana con un plan por bloques horarios, registro de sueño y trabajo, lista de compras con precios por lugar y un panel de finanzas con ingresos, gastos y pagos pendientes. Fondo oscuro con tarjetas de vidrio violeta y turquesa. También: agenda, to-do list, organizador, presupuesto.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#05040C">
@@ -518,6 +519,15 @@
   .modal-actions{ display:flex; gap:10px; margin-top:22px; }
   .modal-actions .btn{ flex:1; }
 
+  .aviso-txt{ font-size:.95rem; font-weight:500; color:var(--ink-2); line-height:1.5; margin:0 0 14px; }
+  .aviso-err{ font-size:.84rem; font-weight:600; color:#FFA9D4; min-height:1.2em; margin-top:8px; line-height:1.4; }
+  .field textarea{
+    width:100%; height:150px; resize:none; border-radius:14px; padding:12px 14px; font-family:var(--sans);
+    font-size:1rem; font-weight:500; color:#F2EDFF; -webkit-user-select:text; user-select:text;
+    background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.18);
+  }
+  .field textarea:focus{ outline:none; border-color:rgba(255,190,255,.75); }
+
   .catlist{ max-height:46vh; overflow:auto; margin:-4px 0 6px; }
   .catrow{
     display:flex; align-items:center; gap:10px; padding:9px 0;
@@ -867,6 +877,19 @@
   </div>
 </dialog>
 
+<dialog id="dlgAviso" aria-labelledby="avisoTit">
+  <div class="sheet">
+    <h3 id="avisoTit"></h3>
+    <p class="aviso-txt" id="avisoTxt"></p>
+    <div class="field" id="avisoCampo"></div>
+    <div class="aviso-err" id="avisoErr" role="alert"></div>
+    <div class="modal-actions">
+      <button class="btn ghost" type="button" id="avisoNo">Cancelar</button>
+      <button class="btn" type="button" id="avisoSi">Listo</button>
+    </div>
+  </div>
+</dialog>
+
 <div class="logro" id="logroToast" aria-live="polite"></div>
 <script>var SEMILLA = {"tareas": [{"id": "t01", "texto": "Poner a lavar la ropa", "minutos": 10, "creado": 1, "dia": null}, {"id": "t04", "texto": "Podar las palmeras", "minutos": 60, "creado": 2, "dia": 6}, {"id": "t05", "texto": "Palear abono", "minutos": 45, "creado": 3, "dia": 0}, {"id": "t07", "texto": "Correr las suculentas de su pisito", "minutos": 10, "creado": 4, "dia": 0}, {"id": "t08", "texto": "Lavar el garaje (el grande)", "minutos": 90, "creado": 5, "dia": 0}, {"id": "t10", "texto": "Lavar el pisito de las suculentas", "minutos": 15, "creado": 6, "dia": 0}, {"id": "t12", "texto": "Reubicar las suculentas según el sol de la temporada", "minutos": 25, "creado": 7, "dia": 0}, {"id": "t15", "texto": "Regar todas las plantas", "minutos": 20, "creado": 8, "dia": 0}, {"id": "t16", "texto": "Baba: poner a lavar sus sábanas", "minutos": 10, "creado": 9, "dia": 6}, {"id": "t17", "texto": "Baba: pasar el trapo a la galería", "minutos": 30, "creado": 10, "dia": 6}, {"id": "t18", "texto": "Baba: ordenar la cama", "minutos": 10, "creado": 11, "dia": 6}, {"id": "t19", "texto": "Baba: sacar verduras", "minutos": 20, "creado": 12, "dia": 6}, {"id": "t20", "texto": "Ir a la verdulería", "minutos": 30, "creado": 13, "dia": 6}, {"id": "t21", "texto": "Limpiar el polvo del modular de la sala", "minutos": 30, "creado": 14, "dia": 1}, {"id": "t22", "texto": "Lavar los platos y ordenar la cocina", "minutos": 30, "creado": 15, "dia": null}, {"id": "t24", "texto": "Barrer la cocina", "minutos": 10, "creado": 16, "dia": null}, {"id": "t26", "texto": "Ayudar a Mau con su cel", "minutos": 20, "creado": 17, "dia": null}, {"id": "mudga0csnnibj", "texto": "Ordenar y limpiar lavadero", "minutos": 25, "creado": 18, "dia": 2}, {"id": "mudgam72mpnq3", "texto": "Podar arbustos", "minutos": 40, "creado": 19, "dia": 6}, {"id": "muflycr1aynj4", "texto": "Podar el pasto", "minutos": 45, "creado": 20, "dia": 6}, {"id": "mugc0kekt9253", "texto": "Contadora", "minutos": 30, "creado": 21, "dia": null}, {"id": "mugerl7thl6ct", "texto": "Cargar en el auto ropa para la modista", "minutos": 10, "creado": 22, "dia": null}, {"id": "pdpqwz8z", "texto": "Aseo personal, desayuno completo e hidratación", "minutos": 45, "dia": null, "creado": 23}, {"id": "wk00k2xf3", "texto": "Ver tutorial: cómo se arma el sistema gráfico para cada cliente y el propio", "minutos": 30, "dia": 1, "creado": 24}, {"id": "wk01egfh1", "texto": "Corregir Tejo", "minutos": 45, "dia": 1, "creado": 25}, {"id": "wk04e13u0", "texto": "Armar sistema gráfico para Instagram: Shine y CM", "minutos": 90, "dia": 2, "creado": 26}, {"id": "wk06993ir", "texto": "Ver qué onda OmniMarca", "minutos": 30, "dia": 2, "creado": 27}, {"id": "wk07265sb", "texto": "Ver recursos: cómo se hacen los bots de mensajes", "minutos": 30, "dia": 3, "creado": 28}, {"id": "wk09mc9p1", "texto": "Configurar bot para WhatsApp", "minutos": 45, "dia": 4, "creado": 29}, {"id": "pd2o6r2s", "texto": "Planificación visual de tareas de la semana", "minutos": 90, "dia": 0, "creado": 30}, {"id": "wk028bzr1", "texto": "Contactar al posible cliente", "minutos": 20, "dia": 1, "creado": 31}, {"id": "wk03frn7r", "texto": "Crear Instagram de CM", "minutos": 15, "dia": 1, "creado": 32}, {"id": "wk05z5gp9", "texto": "Empezar a publicar en Instagram de Shine", "minutos": 40, "dia": 2, "creado": 33}, {"id": "wk08yri1v", "texto": "Automatizar publicaciones y gestionar esa automatización para Shine", "minutos": 60, "dia": 3, "creado": 34}, {"id": "wk108a68f", "texto": "Bot de DM para Shine y para WhatsApp", "minutos": 60, "dia": 4, "creado": 35}, {"id": "pdqu2y5i", "texto": "Almuerzo consciente sin pantallas ni trabajo", "minutos": 90, "dia": null, "creado": 36}, {"id": "pda63l5a", "texto": "Ducha caliente, cena liviana y luces bajas", "minutos": 120, "dia": null, "creado": 37}, {"id": "pdqfg0h5", "texto": "Entrega y toma de medicación recetada + actividad de bajo estímulo", "minutos": 60, "dia": null, "creado": 38}, {"id": "pdig7pbr", "texto": "Apagado de pantallas e ir a la cama", "minutos": 30, "dia": null, "creado": 39}, {"id": "mulnigab19qoh", "texto": "Hacer la cama", "minutos": 5, "dia": null, "creado": 40}, {"id": "mulni1z8km3bm", "texto": "Colgar ropa", "minutos": 15, "dia": null, "creado": 41}, {"id": "muq09t1dn4de5", "texto": "Comprar pastilla", "minutos": 20, "dia": 1, "creado": 42}, {"id": "mulng822fmh1a", "texto": "Revisar con Mau cálculos dash", "minutos": 45, "dia": 5, "creado": 43}, {"id": "muq09gvdolxyd", "texto": "Sacar nísperos y duraznos", "minutos": 30, "dia": 3, "creado": 44}, {"id": "mulngnpx62rvr", "texto": "Hacer compota", "minutos": 45, "dia": 3, "creado": 45}, {"id": "muq08ymh3jw95", "texto": "Comprar puntaoreja", "minutos": 15, "dia": 6, "creado": 46}, {"id": "muq0bemmd52ev", "texto": "Tirar ceniza", "minutos": 10, "dia": 0, "creado": 47}, {"id": "muq0bidhf9aep", "texto": "Quemar pasto", "minutos": 30, "dia": 0, "creado": 48}, {"id": "muq0b9ibs4jc4", "texto": "Sacar basura", "minutos": 5, "dia": null, "creado": 49}], "plan": {"nota": "Itinerario de Patología Dual con dos anclas clínicas fijas: la medicación a las 19hs (la única del día) y el descanso a las 22hs. Sábado: salida y poda. Domingo: casa, agua, plantas y el fuego.", "bloques": [{"titulo": "Inicio de Jornada", "motivo": "Rutina, y apenas te pongas con tareas: la modista y la contadora primero, como pediste.", "jornada": 1, "ancla": "08:30", "trabajo": false, "ids": ["pdpqwz8z", "mugerl7thl6ct", "mugc0kekt9253", "mulnigab19qoh", "mulni1z8km3bm", "muq09t1dn4de5"]}, {"titulo": "Freelance Mañana", "motivo": "El bloque de más concentración, con lo real que ya tenías pendiente: tutorial, Tejo, sistema gráfico, investigación y bots.", "jornada": 1, "ancla": "09:15", "trabajo": true, "ids": ["wk00k2xf3", "wk01egfh1", "wk04e13u0", "wk06993ir", "wk07265sb", "wk09mc9p1", "pd2o6r2s"]}, {"titulo": "Almuerzo", "motivo": "Sin pantalla ni trabajo en el medio.", "jornada": 1, "ancla": "12:30", "trabajo": false, "ids": ["pdqu2y5i"]}, {"titulo": "Freelance Tarde", "motivo": "Gestión, entregas y correos: contactar clientes, publicar, automatizar.", "jornada": 1, "ancla": "14:00", "trabajo": true, "ids": ["wk028bzr1", "wk03frn7r", "wk05z5gp9", "wk08yri1v", "wk108a68f", "mulng822fmh1a"]}, {"titulo": "Quehaceres / Cierre", "motivo": "Sábado: la salida única (lo de Baba y la verdulería, que domingo está cerrada) y toda la poda. Domingo: nada comercial, puro casa — abono, manguera de grande a chico y las plantas al final. Fin de semana lo podés correr a la mañana.", "jornada": 1, "ancla": "17:30", "trabajo": false, "ids": ["t16", "t17", "t18", "t19", "t20", "muq08ymh3jw95", "t04", "mudgam72mpnq3", "muflycr1aynj4", "t05", "t07", "t08", "t10", "t12", "t15", "t21", "mudga0csnnibj", "t22", "t24", "t26", "muq09gvdolxyd", "mulngnpx62rvr", "muq0bemmd52ev", "muq0bidhf9aep"]}, {"titulo": "Medicación Nocturna", "motivo": "Ancla clínica crítica, la única del día: 19hs, no se corre por nada.", "jornada": 1, "ancla": "19:00", "trabajo": false, "ids": ["pdqfg0h5"]}, {"titulo": "Cena y Desactivación", "motivo": "Ducha, cena liviana y luces bajas, apenas termina la medicación; la ropa de la noche va acá, en el mismo tramo de bajar un cambio.", "jornada": 1, "ancla": null, "trabajo": false, "ids": ["pda63l5a", "t01", "muq0b9ibs4jc4"]}, {"titulo": "Descanso", "motivo": "Ancla clínica crítica: pantallas apagadas y a la cama.", "jornada": 1, "ancla": "22:00", "trabajo": false, "ids": ["pdig7pbr"]}]}};</script>
 <script>
@@ -970,6 +993,48 @@
     return r;
   }
   function guardarDias(){ save(KD, dias); empujarDB(); }
+
+  /* ═══════════ avisos y preguntas ═══════════ */
+  /* prompt, alert y confirm no existen adentro de Claude: el marco los bloquea
+     sin decir nada. Este diálogo los reemplaza y anda igual en los dos lados.
+     o: { tit, txt, campo:'time'|'area', valor, soloLeer, si, no, alSi(valor) }
+     alSi puede devolver un texto: se muestra como error y no se cierra. */
+  var dlgAviso=document.getElementById('dlgAviso'), avisoAlSi=null;
+  function abrirAviso(o){
+    document.getElementById('avisoTit').textContent = o.tit;
+    var txt = document.getElementById('avisoTxt');
+    txt.textContent = o.txt || ''; txt.hidden = !o.txt;
+    document.getElementById('avisoErr').textContent = '';
+    var cont = document.getElementById('avisoCampo'), campo = null;
+    cont.innerHTML = ''; cont.hidden = !o.campo;
+    if(o.campo){
+      campo = document.createElement(o.campo === 'area' ? 'textarea' : 'input');
+      if(o.campo !== 'area') campo.type = o.campo;
+      campo.id = 'avisoValor';
+      campo.setAttribute('aria-label', o.tit);
+      campo.setAttribute('autocapitalize','off'); campo.setAttribute('autocorrect','off'); campo.spellcheck = false;
+      campo.value = o.valor || '';
+      campo.readOnly = !!o.soloLeer;
+      cont.appendChild(campo);
+    }
+    document.getElementById('avisoSi').textContent = o.si || 'Listo';
+    var no = document.getElementById('avisoNo');
+    no.textContent = o.no || 'Cancelar'; no.hidden = !o.alSi;
+    avisoAlSi = o.alSi || null;
+    if(!dlgAviso.open) dlgAviso.showModal();
+    if(campo){ campo.focus(); if(o.soloLeer) campo.setSelectionRange(0, campo.value.length); }
+  }
+  function avisar(tit, txt){ abrirAviso({ tit:tit, txt:txt, si:'Entendido' }); }
+  function confirmar(tit, txt, si, alSi){ abrirAviso({ tit:tit, txt:txt, si:si, alSi:alSi }); }
+  document.getElementById('avisoNo').addEventListener('click', function(){ dlgAviso.close(); });
+  document.getElementById('avisoSi').addEventListener('click', function(){
+    var campo = document.getElementById('avisoValor');
+    if(avisoAlSi){
+      var mal = avisoAlSi(campo ? campo.value : '');
+      if(typeof mal === 'string'){ document.getElementById('avisoErr').textContent = mal; return; }
+    }
+    dlgAviso.close();
+  });
 
   /* ═══════════ pestañas ═══════════ */
   var panelQ=document.getElementById('panelQ'), panelF=document.getElementById('panelF');
@@ -1370,15 +1435,14 @@
   function editarHora(id){
     var r = reg(diaVisto);
     var actual = r.hechas[id] || ahoraHHMM();
-    var v = prompt('¿A qué hora la hiciste? (HH:MM)', actual);
-    if(v === null) return;
-    v = v.trim();
-    if(!/^\d{1,2}:\d{2}$/.test(v)){ alert('Escribila así: 14:30'); return; }
-    var m = aMin(v);
-    if(m === null || m < 0 || m > 1439){ alert('Esa hora no existe.'); return; }
-    r.hechas[id] = hhmm(m);
-    guardarDias();
-    renderTareas();
+    var fecha = diaVisto;
+    abrirAviso({ tit:'¿A qué hora la hiciste?', campo:'time', valor:actual, si:'Guardar', alSi:function(v){
+      var m = aMin(v);
+      if(m === null || m < 0 || m > 1439) return 'Elegí una hora.';
+      reg(fecha).hechas[id] = hhmm(m);
+      guardarDias();
+      renderTareas();
+    }});
   }
 
   function guardarTareas(){ save(KT,tareas); save(KP,plan); empujarDB(); }
@@ -1478,27 +1542,48 @@
       var algo = r.acostada||r.levantada||r.deLargo||r.trabajo.desde||Object.keys(r.hechas||{}).length;
       if(algo) out.dias[f]=r;
     });
+    out.compras = compras.map(function(c){
+      return { id:c.id, texto:c.texto, grupo:c.grupo||'', prioridad:c.prioridad, hecho:!!c.hecho, precios:c.precios||[], creado:c.creado };
+    });
     return JSON.stringify(out);
   }
   document.getElementById('btnCopiar').addEventListener('click', function(){
     var txt = resumenParaClaude();
     var b = this;
     function ok(){ b.textContent='Copiado ✓'; setTimeout(function(){ b.textContent='Copiar para Claude'; },1800); }
+    function aMano(){
+      abrirAviso({ tit:'Copiar para Claude', txt:'Tocá Copiar y pegáselo a Claude en el chat.', campo:'area', valor:txt, soloLeer:true, si:'Copiar', no:'Cerrar', alSi:function(){
+        var a = document.getElementById('avisoValor'), listo = false;
+        a.focus(); a.setSelectionRange(0, a.value.length);
+        try{ listo = document.execCommand('copy'); }catch(e){}
+        if(!listo) return 'No me dejó copiarlo solo. Mantené apretado el texto, Seleccionar todo, Copiar.';
+        ok();
+      }});
+    }
     if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(txt).then(ok, function(){ prompt('Copiá esto y pegáselo a Claude:', txt); });
-    }else{ prompt('Copiá esto y pegáselo a Claude:', txt); }
+      navigator.clipboard.writeText(txt).then(ok, aMano);
+    }else{ aMano(); }
   });
   document.getElementById('btnPegar').addEventListener('click', function(){
-    var v = prompt('Pegá acá lo que te dio Claude:');
-    if(!v) return;
-    try{
-      var d = JSON.parse(v);
+    abrirAviso({ tit:'Pegar de Claude', txt:'Pegá acá lo que te dio Claude.', campo:'area', si:'Cargar', alSi:function(v){
+      var d = null;
+      /* si vino con texto alrededor, me quedo con lo que va de la primera llave a la última */
+      try{ d = JSON.parse(v.slice(v.indexOf('{'), v.lastIndexOf('}') + 1)); }catch(e){}
+      if(!d || !(Array.isArray(d.tareas) || Array.isArray(d.compras) || (d.plan && d.plan.bloques)))
+        return 'Eso no parece lo que te dio Claude. Copialo entero y probá de nuevo.';
       if(Array.isArray(d.tareas)) tareas = d.tareas;
-      if(d.plan) plan = d.plan;
+      if(d.plan && d.plan.bloques) plan = d.plan;
+      /* sin "compras" en lo pegado, la lista de compras no se toca */
+      if(Array.isArray(d.compras)) compras = d.compras.filter(function(c){ return c && c.texto; }).map(function(c){
+        return { id:c.id||uid(), texto:String(c.texto), grupo:c.grupo||'', prioridad:PRIOS[c.prioridad]?c.prioridad:'secundario', hecho:!!c.hecho,
+          precios:(c.precios||[]).map(function(q){ return { id:q.id||uid(), lugar:String(q.lugar), precio:Number(q.precio)||0 }; }), creado:c.creado||Date.now() };
+      });
+      save(KS, compras);
       guardarTareas();
-      renderTareas();
-      alert('Listo, la lista quedó actualizada.');
-    }catch(e){ alert('Eso no parece lo que te dio Claude. Copialo entero y probá de nuevo.'); }
+      renderTareas(); renderCompras();
+      document.getElementById('btnPegar').textContent='Cargado ✓';
+      setTimeout(function(){ document.getElementById('btnPegar').textContent='Pegar de Claude'; },1800);
+    }});
   });
 
   /* ═══════════ por pagar ═══════════ */
@@ -1547,9 +1632,11 @@
         var id = fila.getAttribute('data-pago');
         fila.addEventListener('click', function(ev){
           if(ev.target.closest('[data-quitapago]')){
-            if(!confirm('¿Borrar este pago de la lista?')) return;
-            pagos = pagos.filter(function(x){ return x.id!==id; });
-            guardarPagos(); renderPagos(); return;
+            confirmar('¿Borrar este pago de la lista?', '', 'Borrar', function(){
+              pagos = pagos.filter(function(x){ return x.id!==id; });
+              guardarPagos(); renderPagos();
+            });
+            return;
           }
           alternarPago(id);
         });
@@ -1561,10 +1648,15 @@
     var p = pagos.filter(function(x){ return x.id===id; })[0];
     if(!p) return;
     if(p.pagado){
-      if(!confirm('¿Marcar "'+p.desc+'" como NO pagado? Se borra el gasto que había generado.')) return;
-      movs = movs.filter(function(m){ return m.dePago !== p.id; });
-      p.pagado=false; delete p.pagadoEl;
-      save(KM,movs);
+      confirmar('¿Marcarlo como NO pagado?', '"'+p.desc+'" vuelve a la lista y se borra el gasto que había generado.', 'Sí, marcar', function(){
+        var q = pagos.filter(function(x){ return x.id===id; })[0];
+        if(!q) return;
+        movs = movs.filter(function(m){ return m.dePago !== id; });
+        q.pagado=false; delete q.pagadoEl;
+        save(KM,movs);
+        guardarPagos(); renderPagos(); render();
+      });
+      return;
     }else{
       var f = iso(new Date());
       movs.push({ id:uid(), tipo:'gasto', desc:p.desc, monto:p.monto, cat:p.cat, fecha:f, creado:Date.now(), dePago:p.id });
@@ -1582,7 +1674,7 @@
     var monto=parseFloat(document.getElementById('pgMonto').value);
     var vence=document.getElementById('pgVence').value;
     var cat=document.getElementById('pgCat').value;
-    if(!desc || !(monto>0)){ alert('Poné qué es y cuánto.'); return; }
+    if(!desc || !(monto>0)){ avisar('Falta un dato', 'Poné qué es y cuánto.'); return; }
     pagos.push({ id:uid(), desc:desc, monto:monto, vence:vence||'', cat:cat, pagado:false, creado:Date.now() });
     document.getElementById('pgDesc').value='';
     document.getElementById('pgMonto').value='';
@@ -1834,14 +1926,16 @@
     if(!b) return;
     var id=b.getAttribute('data-del');
     var m=movs.filter(function(x){ return x.id===id; })[0];
-    if(!m||!confirm('¿Borrar "'+m.desc+'"?')) return;
-    if(m.dePago){
-      var p=pagos.filter(function(x){ return x.id===m.dePago; })[0];
-      if(p){ p.pagado=false; delete p.pagadoEl; guardarPagos(); }
-    }
-    movs=movs.filter(function(x){ return x.id!==id; });
-    save(KM,movs); empujarDB();
-    render();
+    if(!m) return;
+    confirmar('¿Borrar "'+m.desc+'"?', '', 'Borrar', function(){
+      if(m.dePago){
+        var p=pagos.filter(function(x){ return x.id===m.dePago; })[0];
+        if(p){ p.pagado=false; delete p.pagadoEl; guardarPagos(); }
+      }
+      movs=movs.filter(function(x){ return x.id!==id; });
+      save(KM,movs); empujarDB();
+      render();
+    });
   });
   document.getElementById('prevM').addEventListener('click',function(){ vista.m--; if(vista.m<0){vista.m=11;vista.y--;} render(); });
   document.getElementById('nextM').addEventListener('click',function(){ vista.m++; if(vista.m>11){vista.m=0;vista.y++;} render(); });
@@ -1871,11 +1965,12 @@
     if(b){
       var id=b.getAttribute('data-cat'), tipo=b.getAttribute('data-tipo');
       var c=catDe(tipo,id), n=usos(id);
-      if(cats[tipo].length<=1){ alert('Dejá al menos una categoría de '+tipo+'.'); return; }
-      var msg=n>0?('Hay '+n+' movimiento(s) en "'+c.nom+'". Si la borrás, quedan como "Sin categoría". ¿Seguimos?'):('¿Borrar la categoría "'+c.nom+'"?');
-      if(!confirm(msg)) return;
-      cats[tipo]=cats[tipo].filter(function(x){ return x.id!==id; });
-      save(KC,cats); empujarDB(); renderCats();
+      if(cats[tipo].length<=1){ avisar('No se puede borrar', 'Dejá al menos una categoría de '+tipo+'.'); return; }
+      var msg=n>0?('Hay '+n+' movimiento(s) ahí. Si la borrás, quedan como "Sin categoría".'):'';
+      confirmar('¿Borrar la categoría "'+c.nom+'"?', msg, 'Borrar', function(){
+        cats[tipo]=cats[tipo].filter(function(x){ return x.id!==id; });
+        save(KC,cats); empujarDB(); renderCats();
+      });
       return;
     }
     var add=e.target.closest('[data-add]');
@@ -1897,7 +1992,7 @@
   });
 
   /* ═══════════ sincronización con la cuenta ═══════════ */
-  var docTodo=null, escribiendo=false, pendiente=false, sinConfirmar=0;
+  var docTodo=null, escribiendo=false, pendiente=false, sinConfirmar=0, reintento=null;
   function avisoSync(t){ var el=document.getElementById('syncNota'); if(el) el.textContent=t; }
 
   function empujarDB(){
@@ -1909,16 +2004,24 @@
       if(pendiente){ pendiente=false; empujarDB(); }
       else if(!sinConfirmar) avisoSync('Sincronizado en tu cuenta de Claude.');
     }, function(){
-      escribiendo=false; sinConfirmar=0; pendiente=false; docTodo=null;
-      avisoSync('No se pudo guardar en tu cuenta. Queda guardado en este dispositivo.');
+      /* no se suelta la conexión: "pendiente" frena lo que venga de la cuenta
+         para que no pise estos cambios, y se vuelve a intentar solo. */
+      escribiendo=false; sinConfirmar=0; pendiente=true;
+      avisoSync('Todavía no se guardó en tu cuenta. Reintento solo, no cierres esta página.');
+      clearTimeout(reintento);
+      reintento=setTimeout(function(){ pendiente=false; empujarDB(); }, 8000);
     });
   }
 
   (window.claude && window.claude.use ? window.claude.use('db') : Promise.resolve(null)).then(function(db){
     if(!db) return;
-    docTodo = db.doc('quehaceres/lista');
+    /* docTodo queda vacío hasta leer la cuenta por primera vez: si no, un toque
+       apenas abre subiría la lista de arranque encima de la verdadera. */
+    var ref = db.doc('quehaceres/lista');
     var primera = true;
-    docTodo.onSnapshot(function(snap){
+    avisoSync('Conectando con tu cuenta…');
+    ref.onSnapshot(function(snap){
+      if(primera){ docTodo = ref; avisoSync('Sincronizado en tu cuenta de Claude.'); }
       if(escribiendo||pendiente||sinConfirmar){ primera=false; return; }
       if(snap.exists){
         var d=snap.data()||{};
@@ -1933,8 +2036,10 @@
         renderTareas(); renderCompras(); render();
       }else if(primera && tareas.length){ empujarDB(); }
       primera=false;
-    }, function(){});
-    avisoSync('Sincronizado en tu cuenta de Claude.');
+    }, function(){
+      docTodo=null;
+      avisoSync('No pude leer tu cuenta: lo que cambies ahora no se guarda ahí. Cerrá y volvé a abrir.');
+    });
   }).catch(function(){});
 
   /* ═══════════ la IA ═══════════ */
@@ -2231,7 +2336,7 @@
             var cont = fila.querySelector('.cp-formprecio');
             var lugar = cont.querySelector('.lugar').value.trim();
             var precio = parseFloat(cont.querySelector('.precio').value);
-            if(!lugar || !(precio > 0)){ alert('Poné dónde y cuánto.'); return; }
+            if(!lugar || !(precio > 0)){ avisar('Falta un dato', 'Poné dónde y cuánto.'); return; }
             var it4 = compraDe(id);
             if(it4){
               it4.precios = (it4.precios||[]).concat([{ id:uid(), lugar:lugar, precio:precio }]);
