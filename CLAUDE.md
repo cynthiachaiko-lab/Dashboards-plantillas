@@ -35,11 +35,12 @@ ni con el panel de repuestos.**
 - **Build:** `python3 tools/build_finanzas.py` genera `public/finanzas/` y `full.html` (el del artifact).
   Imprime la cantidad de funciones: **74** hoy. Si baja, se rompió algo.
 
-## Puente con Claude
+## Datos
 
-- "Copiar para Claude" exporta tareas, últimos 21 días y **compras**. Finanzas no viaja.
-- "Pegar de Claude" acepta `{tareas, plan, compras}`. Lo que no venga en el JSON no se toca;
-  lo que viene **reemplaza** la lista entera.
+- **El artifact es la única copia de uso diario.** Guarda solo en la base de la cuenta de Claude, sin
+  botones de copiar ni pegar. Cualquier dato que cargue Claude va directo a `quehaceres/lista`
+  (merge con `ifVersion` leído antes de escribir).
+- El sitio de Vercel guarda solo en ese navegador. No es para uso diario.
 
 ## Nunca
 
