@@ -33,7 +33,7 @@ ni con el panel de repuestos.**
   solo en ese navegador (claves `vl_*_v1`). **No se habla con el artifact.** No es para uso diario.
 - **Fuente de verdad del código:** `src.html`.
 - **Build:** `python3 tools/build_finanzas.py` genera `public/finanzas/` y `full.html` (el del artifact).
-  Imprime la cantidad de funciones: **74** hoy. Si baja, se rompió algo.
+  Imprime la cantidad de funciones: **71** hoy. Si baja, se rompió algo.
 
 ## Datos
 
