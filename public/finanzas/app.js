@@ -1255,14 +1255,16 @@ var SEMILLA = {"tareas": [{"id": "t01", "texto": "Poner a lavar la ropa", "minut
         '<button type="button" class="x" data-borrarprecio="' + q.id + '" aria-label="Borrar el precio de ' + esc(q.lugar) + '">✕</button></span>';
     }).join('');
 
-    var zona = it.hecho ? '' :
+    /* los precios se ven también en lo comprado; solo se oculta "agregar precio" */
+    var zona = (!precios.length && it.hecho) ? '' :
       '<div class="cp-precios">' + chips +
-      '<button type="button" class="cp-masprecio" data-masprecio>🏷 ' + (precios.length ? 'Otro lugar' : 'Agregar precio') + '</button>' +
-      (it.abriendo ?
-        '<div class="cp-formprecio">' +
-        '<input class="lugar" type="text" maxlength="24" placeholder="¿Dónde? (ej: Mercado A)" aria-label="Lugar">' +
-        '<input class="precio" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Precio" aria-label="Precio">' +
-        '<button type="button" data-guardarprecio>Guardar</button></div>' : '') +
+      (it.hecho ? '' :
+        '<button type="button" class="cp-masprecio" data-masprecio>🏷 ' + (precios.length ? 'Otro lugar' : 'Agregar precio') + '</button>' +
+        (it.abriendo ?
+          '<div class="cp-formprecio">' +
+          '<input class="lugar" type="text" maxlength="24" placeholder="¿Dónde? (ej: Mercado A)" aria-label="Lugar">' +
+          '<input class="precio" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Precio" aria-label="Precio">' +
+          '<button type="button" data-guardarprecio>Guardar</button></div>' : '')) +
       '</div>';
 
     return '<div class="cp-item' + (it.hecho?' ok':'') + '" data-compra="' + it.id + '" style="border-color:' +
